@@ -6,7 +6,7 @@ Panduan ini adalah jalur utama untuk tugas yang **wajib memakai Blynk**. Gunakan
 
 ## 1. Cara kerja
 
-MQ-135 dan DHT11 → NodeMCU ESP8266 → Wi-Fi 2,4 GHz dengan internet → Blynk.Cloud → Blynk.Console di browser atau Blynk.App di HP.
+MQ-135 dan DHT11 → NodeMCU ESP8266 → **Layar LCD TFT 1,44" SPI + LED lokal** & Wi-Fi 2,4 GHz dengan internet → Blynk.Cloud → Blynk.Console di browser atau Blynk.App di HP.
 
 Rangkaian akhir dirakit tanpa PCB menggunakan breadboard MB-102 dan kabel jumper. Ikuti `PANDUAN_PERAKITAN_BREADBOARD.md` dan `Skema_Perakitan_Breadboard.svg`; file PCB lama hanya arsip desain. NodeMCU memakai Wi-Fi router/hotspot yang menyediakan internet. Untuk demonstrasi dengan hotspot HP, gunakan perangkat lain sebagai penampil dashboard jika diperlukan.
 
@@ -96,7 +96,7 @@ Template ID dan nama template sudah diisi berdasarkan template **UdaraKita Kelom
 
 1. Pada Preferences → Additional Boards Manager URLs, masukkan `https://arduino.esp8266.com/stable/package_esp8266com_index.json`.
 2. Pasang **esp8266 by ESP8266 Community 3.1.2** melalui Boards Manager.
-3. Library Manager: pasang **Blynk 1.3.2**, **DHT sensor library by Adafruit 1.4.6**, dan **Adafruit Unified Sensor 1.1.15**.
+3. Library Manager: pasang **Blynk 1.3.2**, **DHT sensor library by Adafruit 1.4.6**, **Adafruit Unified Sensor 1.1.15**, **Adafruit GFX Library 2.0.0**, **Adafruit ST7735 and ST7789 Library 1.12.0**, dan **Adafruit BusIO 1.17.4**.
 4. Pilih **NodeMCU 1.0 (ESP-12E Module)**, flash **4 MB**, CPU **80 MHz**, upload speed **115200**.
 5. Buka **`Firmware/UdaraKitaBlynk/UdaraKitaBlynk.ino`**. `Config.h` dan `SensorLogic.h` tetap di folder yang sama.
 6. Lepaskan suplai VIN eksternal, sambungkan USB data ke laptop, pilih port COM, dan klik **Upload**.
@@ -125,7 +125,7 @@ Ganti COM3 sesuai board. Jangan memakai `platformio.ini` lama untuk build Blynk.
 
 Ambang demonstrasi: LED merah jika ADC/baseline >1,30 selama 10 detik, kembali hijau jika <1,15 selama 10 detik. Kedua LED mati selama belum siap atau sensor error. Pemantauan lokal tetap beroperasi setelah koneksi internet terputus, tetapi dashboard cloud dan tombol jarak jauh memerlukan koneksi.
 
-Pin hardware: DHT DATA = D2/GPIO4; LED hijau = D5/GPIO14; LED merah = D6/GPIO12; ADC = A0 lewat pembagi R1/R2. MQ-135 mendapat 5 V dan DHT11 yang kompatibel mendapat 3,3 V.
+Pin hardware: DHT DATA = `D2/GPIO4`; LED hijau = `D1/GPIO5`; LED merah = `D8/GPIO15`; ADC = `A0` lewat pembagi R1/R2; TFT 1,44" SPI (`MCUDEV_TFT1.44` ST7735) = `SC/SCK`→`D5/GPIO14`, `DI/MOSI`→`D7/GPIO13`, `CS`→`D3/GPIO0`, `RS/DC`→`D4/GPIO2`, `RST`→`D0/GPIO16`, `VCC` & `BLK`→`3V3`. MQ-135 mendapat 5 V, sedangkan DHT11 dan LCD TFT mendapat **3,3 V**.
 
 ## 9. Kuota dan koneksi
 

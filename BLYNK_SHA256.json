@@ -1,13 +1,13 @@
 {
-  "Firmware/UdaraKitaBlynk/UdaraKitaBlynk.ino": "cf14d4f7e00f6d70edfac2d5e94425bbcb63931aa4d2b38c9e3cb6b047096592",
+  "Firmware/UdaraKitaBlynk/UdaraKitaBlynk.ino": "e780fffcb8c3d85987681327b6b8c9d05855afb4b7967d962a6d10da27edd123",
   "Firmware/UdaraKitaBlynk/Config.h": "0e23add24556715ea55343ff7f4f614faeeff770710ab305f524c4d0651c7e18",
   "Firmware/UdaraKitaBlynk/SensorLogic.h": "20850298bc35d6f3068d1545d1d23fcd2a7256ec20198230855778f830ce152b",
-  "platformio_blynk.ini": "d9a7a62b2a62404260137733c435a9327d69fff8073c01c8cff26954c4ed88fd",
-  "CARA_RUN_BLYNK.md": "c4d6365f36a6a4391c159c0f0a40d98a1472fdaf72102a97513776b0baf0b3fa",
-  "PANDUAN_PERAKITAN_BREADBOARD.md": "1590d1a67139dd66f7dbad803ed8a53c7fe5d90a2687a5e809818048ae63a233",
-  "Skema_Perakitan_Breadboard.svg": "3f04f2cd515617eb83c61d24d1da56ab023c1bb06a87cac68e0e3c281dcb9a02",
-  "Skema_Perakitan_Breadboard.png": "7662e6d51ab34ed64d7076e4b4d063a8bf41c0c68af51abe00a093acee6e1458",
+  "platformio_blynk.ini": "4d0c83edf279b21282a9641cfc8dc1612059bfe347b0b9bc8e2564f5e2e7cdde",
+  "CARA_RUN_BLYNK.md": "57ccb0b3ca1628c9b2125655587e75c5fe8af9911b4bb20f39322b30f7c3ebaf",
+  "PANDUAN_PERAKITAN_BREADBOARD.md": "016bfaefe306f31ecc2bdef18e7f045900ac0dfb91659d1f275877b3658187ba",
+  "Skema_Perakitan_Breadboard.svg": "6c83f22ba5692c4d8aae4e0be0022d291750c09708567f28561456f2c03e38e6",
+  "Skema_Perakitan_Breadboard.png": "c3f524b1751d7e9484048489b94172eb669573039daa51750c9afc1620037efe",
   "Dashboard/Rancangan_Blynk.png": "b03fc4ebc0841340e5a0f79d9d6a2aef23112466b1b4de400083a0da361ec664",
   "Datastream_Blynk.csv": "ab8fcabdf430c394be9695a2a3854efb77a95c5094501766df46b897396d0fd6",
-  "HASIL_PENGUJIAN_BLYNK.txt": "6406f3f65d26e1f0285a2776f80986241a805031342fdb96d51ab1f036d6dfeb"
+  "HASIL_PENGUJIAN_BLYNK.txt": "11bba1a2163e0d23a5909be4b99e69a0ce059171725da16616f9413ed5ffc1d9"
 }

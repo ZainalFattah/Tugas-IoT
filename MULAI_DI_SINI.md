@@ -38,7 +38,9 @@ python -m esptool --chip esp8266 --port COM3 --baud 115200 write_flash --flash_m
 
 Flash menggantikan program lama pada board. Tidak ada port yang dipilih atau perangkat yang di-flash otomatis oleh paket ini. Bila ingin mengubah Wi-Fi/MQTT, edit Config.h dan upload dari source, bukan memakai binary default.
 
-## Pin untuk breadboard
+## Pin untuk breadboard (versi dashboard lokal lama — tanpa LCD TFT)
+
+> Untuk tugas akhir **Blynk + LCD TFT 1,44" SPI** terbaru, LED dipindah ke `D1` (hijau) & `D8` (merah) karena SPI layar memakai `D5/D7/D3/D4/D0`. Lihat tabel lengkap di [PANDUAN_PERAKITAN_BREADBOARD.md](PANDUAN_PERAKITAN_BREADBOARD.md).
 
 | Fungsi | GPIO/label NodeMCU | Koneksi breadboard |
 |---|---|---|

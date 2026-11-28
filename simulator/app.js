@@ -8,15 +8,16 @@
   const ON_RATIO = 1.30;
   const OFF_RATIO = 1.15;
   const parts = {
-    nodemcu: ['NodeMCU V3 ESP8266', 'Pusat kendali. Firmware asli membaca DHT11 di D2, MQ-135 di A0, lalu menggerakkan LED hijau D5 dan merah D6.', []],
+    nodemcu: ['NodeMCU V3 ESP8266', 'Pusat kendali. Membaca DHT11 di D2, MQ-135 di A0, menggerakkan LED hijau D1 & merah D8, serta mengirim tampilan ke LCD TFT lewat SPI (D5/D7/D3/D4/D0).', []],
     mq: ['MQ-135', 'Modul asli memakai 5 V. Keluaran AO harus melalui pembagi 47 kΩ/10 kΩ sebelum A0. Nilai ADC adalah respons relatif, bukan ppm.', ['5v','gnd','adc']],
     dht: ['DHT11', 'Modul 3 pin diberi 3,3 V; DATA menuju D2/GPIO4. Letakkan jauh dari panas sensor MQ-135.', ['3v3','gnd','dht']],
+    tft: ['LCD TFT 1,44" SPI (MCUDEV_TFT1.44)', 'Driver ST7735 128×128 (wajib 3,3 V pada VCC & BLK!). Pin PCB: SC→D5 (SCK), DI→D7 (MOSI), CS→D3, RS→D4 (DC), RST→D0, GND→GND.', ['spi','3v3','gnd']],
     divider: ['Pembagi tegangan ADC', 'AO → 47 kΩ → titik A0; titik A0 → 10 kΩ → GND. Jika AO maksimum 5 V, tegangan titik A0 sekitar 0,88 V.', ['adc','gnd']],
     c1: ['C1 · 100 nF', 'Dari titik ADC/A0 ke GND. Kapasitor ini membantu meredam gangguan pembacaan analog.', ['adc','gnd']],
     c2: ['C2 · elko 100 µF', 'Kaki positif ke rel 5 V dan kaki negatif ke GND dekat MQ-135. Perhatikan polaritas elko.', ['5v','gnd']],
-    c3: ['C3 · 100 nF', 'Dipakai di antara 3V3 dan GND untuk meredam gangguan suplai DHT11.', ['3v3','gnd']],
+    c3: ['C3 · 100 nF', 'Dipakai di antara 3V3 dan GND untuk meredam gangguan suplai DHT11 dan TFT.', ['3v3','gnd']],
     pullup: ['R3 · 10 kΩ opsional', 'Resistor dari DATA DHT11 ke 3V3 hanya diperlukan bila modul belum memiliki pull-up bawaan.', ['dht','3v3']],
-    leds: ['Dua LED, dua kaki masing-masing', 'D5/D6 → resistor 1 kΩ → anoda (+) LED. Katoda (−) kedua LED menuju GND bersama.', ['green','red','gnd']]
+    leds: ['Dua LED, dua kaki masing-masing', 'D1 (hijau) & D8 (merah) → resistor 1 kΩ → anoda (+) LED. Dipindah dari D5/D6 karena SPI TFT memakai D5/D7. Katoda (−) ke GND.', ['green','red','gnd']]
   };
   const state = {};
   function reset() {
@@ -37,6 +38,8 @@
     return state.elevated ? 'elevated' : 'normal';
   }
   const labels = {conditioning:'Conditioning',warming:'Pemanasan',sensor_error:'Sensor bermasalah',calibrating:'Mengambil baseline',baseline_required:'Baseline diperlukan',elevated:'Respons meningkat',normal:'Normal'};
+  const tftColors = {conditioning:'#9a6700',warming:'#9a6700',sensor_error:'#b8293d',calibrating:'#0e7490',baseline_required:'#9a6700',elevated:'#b8293d',normal:'#187a4e'};
+  const tftHints = {conditioning:'Konfirmasi V5',warming:'Tunggu pemanasan',sensor_error:'Cek DHT / MQ',calibrating:'Jaga udara stabil',baseline_required:'Tekan tombol V6',elevated:'Buka ventilasi!',normal:'Udara referensi'};
   function tick(simSeconds) {
     state.seconds += simSeconds;
     if (state.collecting) {
@@ -87,6 +90,17 @@
     $('baselineButton').textContent=state.collecting?'Mengambil…':'Mulai kalibrasi';
     $('warmupHint').textContent=warmed()?'Pemanasan selesai · model demo':'10 menit alat asli · 60 detik demo';
     $('baselineHint').textContent=state.collecting?`${Math.max(0,Math.ceil((BASELINE_SECONDS-(state.seconds-state.baselineStarted))/10))} detik demo tersisa`:'60 detik alat asli · 6 detik demo';
+
+    // Sync simulated 128x128 TFT screen inside the circuit SVG
+    const tftStateText = s==='warming'?`WARMUP ${Math.ceil((WARMUP_SECONDS-state.seconds)/10)}s`:s==='calibrating'?`KALIB ${Math.ceil((BASELINE_SECONDS-(state.seconds-state.baselineStarted))/10)}s`:s==='elevated'?'GAS NAIK!':labels[s].toUpperCase();
+    $('tftScreenBar').setAttribute('fill', tftColors[s]);
+    $('tftScreenState').textContent = tftStateText;
+    $('tftScreenTemp').textContent = `${state.temperature}°C`;
+    $('tftScreenHum').textContent = `${state.humidity}%`;
+    $('tftScreenAdc').textContent = `ADC: ${state.gas}`;
+    $('tftScreenRatio').textContent = ratio===null?'BL: -- | --':`${ratio.toFixed(2)}x | BL:${Math.round(state.baseline)}`;
+    $('tftScreenHint').textContent = tftHints[s];
+
     const data=[['V0','Suhu',`${state.temperature} °C`],['V1','Kelembapan',`${state.humidity} %`],['V2','MQ ADC',`${state.gas}`],['V3','Rasio',ratio===null?'—':`${ratio.toFixed(2)}×`],['V4','Status',labels[s]],['V5','Conditioning',state.conditioned?'Sudah':'Belum'],['V6','Perintah baseline',state.collecting?'Aktif':'Siap'],['V7','Baseline',state.baseline===null?'—':`${Math.round(state.baseline)} ADC`],['V8','Waktu aktif',`${Math.floor(state.seconds)} s`]];
     $('streams').replaceChildren(...data.map(([pin,name,value])=>{const el=document.createElement('div');el.className='stream';const title=document.createElement('span');title.textContent=name;const val=document.createElement('strong');val.textContent=value;const foot=document.createElement('small');foot.textContent=pin;el.append(title,val,foot);return el;}));
   }

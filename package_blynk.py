@@ -20,9 +20,10 @@ include=[
  'Firmware/UdaraKitaBlynk','CARA_RUN_BLYNK.md','PANDUAN_PERAKITAN_BREADBOARD.md','Skema_Perakitan_Breadboard.svg','Skema_Perakitan_Breadboard.png','platformio_blynk.ini',
  'Dashboard/Rancangan_Blynk.png','Dashboard/build_blynk_layout.py',
  'Datastream_Blynk.csv','HASIL_PENGUJIAN_BLYNK.txt','BLYNK_SHA256.json',
- 'Rencana_Proyek.md','LICENSE','THIRD_PARTY.md',
+ 'Rencana_Proyek.md','RAB_Pembelian.md','RAB_Pembelian_UdaraKita.xlsx','RAB_Pembelian_UdaraKita.docx',
+ 'LICENSE','THIRD_PARTY.md',
  'Licenses/Blynk.txt','Licenses/DHT.txt','Licenses/Adafruit_Unified_Sensor.txt',
- 'Licenses/ESP8266_Core.txt'
+ 'Licenses/Adafruit_GFX.txt','Licenses/Adafruit_BusIO.txt','Licenses/ESP8266_Core.txt'
 ]
 target=p/'Kelompok7_Udara_Blynk.zip'
 with zipfile.ZipFile(target,'w',zipfile.ZIP_DEFLATED) as z:
