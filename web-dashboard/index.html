@@ -1,0 +1,813 @@
+<!doctype html>
+<html lang="id" data-theme="calm-light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf9f7">
+  <title>UdaraKita — Platform Pemantauan Kualitas Udara 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- ================= PRODUCTION-CLEAN ADMIN LOGIN ================= -->
+  <section id="loginScreen" class="login-screen" aria-label="Masuk Administrator UdaraKita">
+    <button id="loginThemeBtn" class="icon-pill login-theme-float" type="button" aria-label="Ganti tema tampilan">
+      <svg class="ico ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+      <svg class="ico ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <span id="loginThemeLabel">Mode Gelap</span>
+    </button>
+
+    <div class="login-shell">
+      <div class="login-brand-stack">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 11.5h11.5a3 3 0 1 0-3-3"/>
+            <path d="M5 16.5h15a3 3 0 1 1-3 3"/>
+            <path d="M5 21.5h7.5"/>
+          </svg>
+        </div>
+        <h1>UdaraKita</h1>
+        <p>Konsol Administrasi &amp; Telemetri Udara 3D</p>
+      </div>
+
+      <div class="auth-card">
+        <div class="auth-card-head">
+          <h2>Masuk</h2>
+          <p>Gunakan akun administrator untuk melanjutkan.</p>
+        </div>
+
+        <form id="loginForm" class="auth-form" novalidate>
+          <label class="auth-field">
+            <span>Username atau Email</span>
+            <input id="loginUser" type="text" autocomplete="username" placeholder="admin@udarakita.id" required>
+          </label>
+
+          <label class="auth-field">
+            <span>Kata Sandi</span>
+            <div class="auth-pass-wrap">
+              <input id="loginPass" type="password" autocomplete="current-password" placeholder="••••••••" required>
+              <button id="togglePassBtn" class="eye-btn" type="button" aria-label="Tampilkan atau sembunyikan kata sandi" title="Tampilkan kata sandi">
+                <svg class="ico-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </label>
+
+          <div class="auth-row">
+            <label class="check-row">
+              <input id="loginRemember" type="checkbox" checked>
+              <span>Tetap masuk</span>
+            </label>
+            <button id="fillDemoBtn" class="link-btn" type="button" title="Isi kredensial admin default (admin / udarakita7)">Akses default</button>
+          </div>
+
+          <div id="loginError" class="auth-error" role="alert" hidden></div>
+
+          <button class="primary-btn auth-submit" type="submit">
+            <span>Masuk</span>
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+          </button>
+        </form>
+      </div>
+
+      <footer class="login-footer">
+        <span>UdaraKita IoT · Kelompok 7</span>
+        <span aria-hidden="true">·</span>
+        <span>NodeMCU ESP8266 · Firebase RTDB</span>
+      </footer>
+    </div>
+  </section>
+
+  <!-- ================= PRODUCTION ADMIN WORKSPACE ================= -->
+  <div id="adminWorkspace" class="app-shell" hidden>
+    <!-- Single-Row Executive Top Navigation Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand-inline">
+          <div class="brand-logo sm" aria-hidden="true">
+            <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 11.5h11.5a3 3 0 1 0-3-3"/>
+              <path d="M5 16.5h15a3 3 0 1 1-3 3"/>
+              <path d="M5 21.5h7.5"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <strong>UdaraKita</strong>
+            <span>Admin Console</span>
+          </div>
+        </div>
+
+        <nav class="main-nav" role="tablist" aria-label="Tampilan utama dashboard">
+          <button class="nav-tab active" data-view="studio" type="button" role="tab" aria-selected="true">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96 12 12.01l8.73-5.05M12 22.08V12"/></svg>
+            <span>Studio 3D</span>
+          </button>
+          <button class="nav-tab" data-view="analytics" type="button" role="tab" aria-selected="false">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+            <span>Analitik &amp; Grafik</span>
+          </button>
+          <button class="nav-tab" data-view="control" type="button" role="tab" aria-selected="false">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7m0-4V3m8 18v-9m0-4V3m8 18v-5m0-4V3M1 14h6m2-6h6m2 8h6"/></svg>
+            <span>Kendali &amp; Perangkat</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="topbar-right">
+        <div class="clock-chip" aria-label="Waktu sistem">
+          <strong id="clockTime">--:--:--</strong>
+          <span id="clockDate">-- ---</span>
+        </div>
+
+        <button id="modeBadgeBtn" class="icon-pill pill-sim" type="button" title="Konfigurasi sumber data Firebase RTDB">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="modeBadgeText">Simulasi</span>
+        </button>
+
+        <button id="themeToggleBtn" class="icon-btn" type="button" aria-label="Ganti tema tampilan" title="Ganti mode terang atau gelap">
+          <svg class="ico ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+          <svg class="ico ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+
+        <button id="cloudConfigBtn" class="icon-pill" type="button" title="Pengaturan Firebase RTDB">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+          <span>Cloud</span>
+        </button>
+
+        <button id="adminAccountBtn" class="icon-pill admin-chip" type="button" title="Profil admin, log aktivitas &amp; kata sandi">
+          <span class="admin-avatar" aria-hidden="true">A</span>
+          <span id="adminNameLabel">Admin</span>
+        </button>
+
+        <button id="logoutBtn" class="icon-btn logout-btn" type="button" aria-label="Keluar dari akun admin" title="Keluar">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ================= VIEW 1: STUDIO 3D (Interactive Twin + Executive Right Rail) ================= -->
+    <section id="view-studio" class="view-pane studio-grid" role="tabpanel">
+      <div class="stage-pane">
+        <div id="sceneStage" class="scene-stage" aria-label="Visualisasi 3D ruangan UdaraKita — klik benda 3D untuk membuka dashboard komponen">
+          <canvas id="fallbackCanvas" class="fallback-canvas" hidden></canvas>
+          <div id="sceneOverlayLabels" class="scene-hotspots" role="group" aria-label="Label komponen 3D interaktif"></div>
+        </div>
+
+        <!-- Quiet Floating Status Badge -->
+        <div class="stage-badge surface-float">
+          <span id="stageStateDot" class="state-shape shape-warn" aria-hidden="true"></span>
+          <div class="stage-badge-text">
+            <strong id="stageStateTitle">Conditioning</strong>
+            <small id="stageStateSub">Klik komponen 3D untuk inspeksi detail</small>
+          </div>
+        </div>
+
+        <!-- Subtle Hover Cue -->
+        <div id="sceneHoverTip" class="hover-tip surface-float" hidden aria-live="polite">
+          <span class="hover-dot" aria-hidden="true"></span>
+          <span id="sceneHoverText">Klik untuk membuka dashboard</span>
+        </div>
+
+        <!-- Quiet Camera Dock -->
+        <nav class="camera-dock surface-float" aria-label="Kontrol kamera 3D">
+          <button class="dock-btn active" data-cam="room" type="button">Ruangan</button>
+          <button class="dock-btn" data-cam="desk" type="button">Meja &amp; Alat</button>
+          <button class="dock-btn" data-cam="top" type="button">Denah</button>
+          <span class="dock-sep" aria-hidden="true"></span>
+          <button class="dock-btn active" id="autoRotateBtn" data-cam="rotate" type="button" aria-pressed="true">Putar Halus</button>
+          <button class="dock-btn" id="toggleLabelsBtn" type="button" aria-pressed="false">Label 3D</button>
+        </nav>
+      </div>
+
+      <!-- Clean Executive Summary Rail -->
+      <aside class="studio-rail" aria-label="Ringkasan telemetri dan grafik cepat">
+        <div class="rail-status">
+          <div class="rail-status-top">
+            <span id="statePill" class="state-pill pill-warn">Conditioning</span>
+            <span id="uptimeBadge" class="meta-mono">0 dtk</span>
+          </div>
+          <p id="statusMessage">Konfirmasi masa conditioning awal (&gt;48 jam pada sensor baru) untuk memulai pemantauan.</p>
+        </div>
+
+        <!-- 4 Clean KPI Tiles with Live Inline Mini Sparklines -->
+        <div class="rail-kpi-grid">
+          <article class="kpi-tile">
+            <div class="kpi-tile-top">
+              <span class="kpi-label">Gas MQ-135</span>
+              <span id="kpiBaselineSub" class="kpi-tag">Tanpa base</span>
+            </div>
+            <div class="kpi-tile-mid">
+              <strong id="kpiAdc" class="kpi-value">310<small>ADC</small></strong>
+              <canvas id="miniSparkGas" class="mini-spark" width="66" height="24" aria-hidden="true"></canvas>
+            </div>
+          </article>
+
+          <article class="kpi-tile">
+            <div class="kpi-tile-top">
+              <span class="kpi-label">Rasio Baseline</span>
+              <span id="kpiLedSub" class="kpi-tag">LED Mati</span>
+            </div>
+            <div class="kpi-tile-mid">
+              <strong id="kpiRatio" class="kpi-value">—</strong>
+              <canvas id="miniSparkRatio" class="mini-spark" width="66" height="24" aria-hidden="true"></canvas>
+            </div>
+          </article>
+
+          <article class="kpi-tile">
+            <div class="kpi-tile-top">
+              <span class="kpi-label">Suhu DHT11</span>
+              <span id="kpiTempSub" class="kpi-tag">Nyaman</span>
+            </div>
+            <div class="kpi-tile-mid">
+              <strong id="kpiTemp" class="kpi-value">27,0<small>°C</small></strong>
+              <canvas id="miniSparkTemp" class="mini-spark" width="66" height="24" aria-hidden="true"></canvas>
+            </div>
+          </article>
+
+          <article class="kpi-tile">
+            <div class="kpi-tile-top">
+              <span class="kpi-label">Kelembapan</span>
+              <span id="kpiHumSub" class="kpi-tag">Ideal</span>
+            </div>
+            <div class="kpi-tile-mid">
+              <strong id="kpiHum" class="kpi-value">60<small>%RH</small></strong>
+              <canvas id="miniSparkHum" class="mini-spark" width="66" height="24" aria-hidden="true"></canvas>
+            </div>
+          </article>
+        </div>
+
+        <!-- Precision Air Quality Arc Gauge + Factor Breakdown -->
+        <div class="rail-card">
+          <div class="card-head">
+            <span class="card-title">Indeks Kualitas Udara</span>
+            <button id="openAnalyticsShortcut" class="link-btn" type="button">Analitik lengkap →</button>
+          </div>
+          <div class="gauge-split">
+            <div class="arc-gauge-wrap">
+              <svg class="arc-gauge" viewBox="0 0 120 76" aria-label="Indeks kualitas udara prototipe">
+                <path class="arc-track" d="M 14 64 A 46 46 0 0 1 106 64" fill="none" stroke-width="8" stroke-linecap="round"/>
+                <path id="studioGaugeArc" class="arc-fill" d="M 14 64 A 46 46 0 0 1 106 64" fill="none" stroke-width="8" stroke-linecap="round" stroke-dasharray="144.5" stroke-dashoffset="35"/>
+              </svg>
+              <div class="arc-center">
+                <strong id="comfortScoreTag">76</strong>
+                <span>/ 100</span>
+              </div>
+            </div>
+            <div class="mini-bars">
+              <div class="mini-bar-row">
+                <span>Gas</span>
+                <div class="bar-track"><div id="barGas" class="bar-fill fill-accent" style="width:55%"></div></div>
+                <strong id="legGas">55%</strong>
+              </div>
+              <div class="mini-bar-row">
+                <span>Suhu</span>
+                <div class="bar-track"><div id="barTemp" class="bar-fill fill-neutral" style="width:89%"></div></div>
+                <strong id="legTemp">89%</strong>
+              </div>
+              <div class="mini-bar-row">
+                <span>Lembap</span>
+                <div class="bar-track"><div id="barHum" class="bar-fill fill-neutral" style="width:89%"></div></div>
+                <strong id="legHum">89%</strong>
+              </div>
+              <div class="mini-bar-row">
+                <span>Sensor</span>
+                <div class="bar-track"><div id="barReady" class="bar-fill fill-neutral" style="width:25%"></div></div>
+                <strong id="legReady">25%</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live HiDPI Area-Line Trend Chart with Baseline Reference & Hover Tooltip -->
+        <div class="rail-card rail-chart-card">
+          <div class="card-head">
+            <span class="card-title">Tren Gas (ADC) &amp; Suhu</span>
+            <div class="legend-inline">
+              <span><i class="sw sw-gas"></i>Gas</span>
+              <span><i class="sw sw-temp"></i>Suhu</span>
+            </div>
+          </div>
+          <div class="chart-box">
+            <canvas id="trendChart" height="122" aria-label="Grafik tren gas dan suhu"></canvas>
+            <div id="trendTooltip" class="chart-tooltip" hidden></div>
+          </div>
+        </div>
+
+        <!-- Quick Clickable Hardware Strip -->
+        <div class="rail-hw-strip" aria-label="Pintasan inspeksi komponen 3D">
+          <button class="hw-pill" data-inspect="mcu" type="button">NodeMCU + TFT</button>
+          <button class="hw-pill" data-inspect="mq" type="button">MQ-135</button>
+          <button class="hw-pill" data-inspect="dht" type="button">DHT11</button>
+          <button class="hw-pill" data-inspect="led" type="button">LED</button>
+          <button class="hw-pill" data-inspect="window" type="button">Ventilasi</button>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ================= VIEW 2: ANALITIK & GRAFIK (Production Multi-Chart Dashboard) ================= -->
+    <section id="view-analytics" class="view-pane page-scroll" role="tabpanel" hidden>
+      <div class="page-inner">
+        <div class="page-head">
+          <div>
+            <h2>Analitik &amp; Visualisasi Telemetri</h2>
+            <p>Pemantauan deret waktu real-time, distribusi kondisi ruangan, dan statistik sensor UdaraKita.</p>
+          </div>
+          <div class="page-head-actions">
+            <button id="btnExportJson" class="icon-pill" type="button">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>JSON</span>
+            </button>
+            <button id="btnExportCsv" class="primary-btn" type="button">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>Ekspor CSV</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Executive KPI Summary Row -->
+        <div class="analytics-kpi-row">
+          <article class="stat-card">
+            <div class="stat-head">
+              <span>Respons Gas MQ-135</span>
+              <span id="anGasDelta" class="delta-chip">Stabil</span>
+            </div>
+            <div class="stat-val-row">
+              <strong id="anGasVal">310 <small>ADC</small></strong>
+              <canvas id="anSparkGas" class="stat-spark" width="96" height="32" aria-hidden="true"></canvas>
+            </div>
+            <span id="anGasSub" class="stat-foot">Min — · Rata-rata — · Maks —</span>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-head">
+              <span>Suhu Ruangan (DHT11)</span>
+              <span id="anTempDelta" class="delta-chip">Nyaman</span>
+            </div>
+            <div class="stat-val-row">
+              <strong id="anTempVal">27,0 <small>°C</small></strong>
+              <canvas id="anSparkTemp" class="stat-spark" width="96" height="32" aria-hidden="true"></canvas>
+            </div>
+            <span id="anTempSub" class="stat-foot">Rentang target ideal 23–29 °C</span>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-head">
+              <span>Kelembapan Relatif</span>
+              <span id="anHumDelta" class="delta-chip">Ideal</span>
+            </div>
+            <div class="stat-val-row">
+              <strong id="anHumVal">60 <small>%RH</small></strong>
+              <canvas id="anSparkHum" class="stat-spark" width="96" height="32" aria-hidden="true"></canvas>
+            </div>
+            <span id="anHumSub" class="stat-foot">Rentang target ideal 40–70 %RH</span>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-head">
+              <span>Indeks Kualitas Udara</span>
+              <span id="anIndexState" class="delta-chip">Conditioning</span>
+            </div>
+            <div class="stat-val-row">
+              <strong id="anIndexVal">76 <small>/ 100</small></strong>
+              <canvas id="anSparkScore" class="stat-spark" width="96" height="32" aria-hidden="true"></canvas>
+            </div>
+            <span id="anIndexSub" class="stat-foot">Indeks edukasi IoT (bukan AQI/ISPU)</span>
+          </article>
+        </div>
+
+        <!-- Primary Charts Row -->
+        <div class="analytics-main-grid">
+          <article class="panel-card">
+            <div class="card-head">
+              <div>
+                <h3>Tren Respons Gas MQ-135 &amp; Ambang Alarm</h3>
+                <p class="card-sub">Kurva halus real-time dengan garis referensi baseline (1,00×) dan batas peringatan (1,30×).</p>
+              </div>
+              <div class="legend-inline">
+                <span><i class="sw sw-gas"></i>Gas ADC</span>
+                <span><i class="sw sw-base"></i>Baseline</span>
+                <span><i class="sw sw-alert"></i>Ambang 1,30×</span>
+              </div>
+            </div>
+            <div class="chart-box tall">
+              <canvas id="gasAreaChart" height="236" aria-label="Grafik area respons gas MQ-135"></canvas>
+              <div id="gasAreaTooltip" class="chart-tooltip" hidden></div>
+            </div>
+          </article>
+
+          <article class="panel-card">
+            <div class="card-head">
+              <div>
+                <h3>Komposisi Kualitas &amp; Distribusi Status</h3>
+                <p class="card-sub">Proporsi kondisi ruangan selama sesi pemantauan aktif.</p>
+              </div>
+            </div>
+            <div class="donut-panel">
+              <div class="donut-wrap">
+                <svg class="donut-svg" viewBox="0 0 140 140" aria-label="Donut distribusi status kualitas udara">
+                  <circle cx="70" cy="70" r="52" fill="none" stroke="var(--surface-3)" stroke-width="14"/>
+                  <circle id="donutNormal" cx="70" cy="70" r="52" fill="none" stroke="var(--accent)" stroke-width="14" stroke-dasharray="0 327" transform="rotate(-90 70 70)"/>
+                  <circle id="donutWarn" cx="70" cy="70" r="52" fill="none" stroke="var(--warn)" stroke-width="14" stroke-dasharray="0 327" transform="rotate(-90 70 70)"/>
+                  <circle id="donutAlert" cx="70" cy="70" r="52" fill="none" stroke="var(--alert)" stroke-width="14" stroke-dasharray="0 327" transform="rotate(-90 70 70)"/>
+                </svg>
+                <div class="donut-center">
+                  <strong id="donutScore">76</strong>
+                  <span>Indeks</span>
+                </div>
+              </div>
+              <div class="donut-legend">
+                <div class="dist-row">
+                  <span><i class="sw sw-gas"></i>Normal</span>
+                  <strong id="distNormalPct">0%</strong>
+                </div>
+                <div class="dist-row">
+                  <span><i class="sw sw-warn"></i>Persiapan / Kalibrasi</span>
+                  <strong id="distWarnPct">100%</strong>
+                </div>
+                <div class="dist-row">
+                  <span><i class="sw sw-alert"></i>Gas Meningkat / Error</span>
+                  <strong id="distAlertPct">0%</strong>
+                </div>
+                <div class="dist-divider"></div>
+                <div class="dist-row">
+                  <span>Total Sampel Sesi</span>
+                  <strong id="distTotalSamples">11</strong>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Secondary Charts Row -->
+        <div class="analytics-two-grid">
+          <article class="panel-card">
+            <div class="card-head">
+              <div>
+                <h3>Korelasi Iklim Mikro (Suhu &amp; Kelembapan)</h3>
+                <p class="card-sub">Grafik dua sumbu dari pembacaan DHT11 untuk melihat kenyamanan termal.</p>
+              </div>
+              <div class="legend-inline">
+                <span><i class="sw sw-info"></i>Suhu °C</span>
+                <span><i class="sw sw-temp"></i>Kelembapan %RH</span>
+              </div>
+            </div>
+            <div class="chart-box med">
+              <canvas id="climateChart" height="196" aria-label="Grafik korelasi suhu dan kelembapan"></canvas>
+              <div id="climateTooltip" class="chart-tooltip" hidden></div>
+            </div>
+          </article>
+
+          <article class="panel-card">
+            <div class="card-head">
+              <div>
+                <h3>Distribusi Intensitas Gas per Interval</h3>
+                <p class="card-sub">Perbandingan intensitas sampel MQ-135 dan statistik deviasi terbaru.</p>
+              </div>
+              <span id="histAvgTag" class="meta-mono">Avg — ADC</span>
+            </div>
+            <div class="chart-box med">
+              <canvas id="gasBarChart" height="196" aria-label="Diagram batang intensitas gas"></canvas>
+            </div>
+          </article>
+        </div>
+
+        <!-- Production Live Telemetry Data Table -->
+        <article class="panel-card">
+          <div class="card-head">
+            <div>
+              <h3>Log Telemetri Sensor Terbaru</h3>
+              <p class="card-sub">Menampilkan 12 pembacaan terakhir secara kronologis terbalik.</p>
+            </div>
+            <span id="tableCountTag" class="meta-mono">0 baris</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Waktu</th>
+                  <th>Status</th>
+                  <th>Gas MQ-135</th>
+                  <th>Baseline</th>
+                  <th>Rasio</th>
+                  <th>Suhu</th>
+                  <th>Kelembapan</th>
+                </tr>
+              </thead>
+              <tbody id="telemetryTableBody"></tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ================= VIEW 3: KENDALI & PERANGKAT (Control Center + Hardware Matrix) ================= -->
+    <section id="view-control" class="view-pane page-scroll" role="tabpanel" hidden>
+      <div class="page-inner">
+        <div class="page-head">
+          <div>
+            <h2>Kendali Kalibrasi &amp; Diagnostik Perangkat</h2>
+            <p>Atur sumber data, jalankan kalibrasi firmware, dan inspeksi status seluruh modul UdaraKita.</p>
+          </div>
+          <div class="segmented compact-seg" role="group" aria-label="Pilih mode sumber data">
+            <button id="tabSimBtn" class="seg-btn active" type="button">Simulasi Demo</button>
+            <button id="tabLiveBtn" class="seg-btn" type="button">Firebase Live</button>
+          </div>
+        </div>
+
+        <div class="control-two-col">
+          <!-- Left: Controls & Calibration -->
+          <div class="control-col">
+            <div id="simControlPanel" class="control-stack">
+              <article class="panel-card">
+                <div class="card-head">
+                  <div>
+                    <h3>Skenario Pengujian Cepat</h3>
+                    <p class="card-sub">Uji respons sistem, grafik, dan LED secara instan pada percepatan DEMO ×10.</p>
+                  </div>
+                  <span class="meta-mono">SIMULASI</span>
+                </div>
+                <div class="preset-grid">
+                  <button class="preset-btn" data-preset="fresh" type="button">Udara Segar</button>
+                  <button class="preset-btn" data-preset="smoke" type="button">Uap / Asap</button>
+                  <button class="preset-btn" data-preset="error" type="button">Sensor Putus</button>
+                </div>
+                <div class="slider-stack">
+                  <div class="slider-item">
+                    <div class="slider-head">
+                      <label for="gasSlider">Respons Gas MQ-135</label>
+                      <strong id="gasSliderVal">310 ADC</strong>
+                    </div>
+                    <input id="gasSlider" type="range" min="0" max="1005" value="310">
+                  </div>
+                  <div class="slider-item">
+                    <div class="slider-head">
+                      <label for="tempSlider">Suhu DHT11</label>
+                      <strong id="tempSliderVal">27,0 °C</strong>
+                    </div>
+                    <input id="tempSlider" type="range" min="15" max="45" step="0.5" value="27">
+                  </div>
+                  <div class="slider-item">
+                    <div class="slider-head">
+                      <label for="humSlider">Kelembapan DHT11</label>
+                      <strong id="humSliderVal">60 %</strong>
+                    </div>
+                    <input id="humSlider" type="range" min="20" max="95" step="1" value="60">
+                  </div>
+                </div>
+              </article>
+
+              <article class="panel-card">
+                <div class="card-head">
+                  <div>
+                    <h3>Alur Kalibrasi Firmware</h3>
+                    <p class="card-sub">Urutan conditioning, pemanasan pemanas MQ-135, dan pengambilan baseline 60 detik.</p>
+                  </div>
+                  <button id="btnResetSim" class="ghost-btn" type="button">Reset</button>
+                </div>
+                <div class="step-stack">
+                  <button id="btnCondition" class="step-btn" type="button">
+                    <span>1. Konfirmasi Conditioning (&gt;48 jam)</span>
+                    <em id="condStateTag">Belum</em>
+                  </button>
+                  <button id="btnWarmup" class="step-btn" type="button" disabled>
+                    <span>2. Percepat Pemanasan</span>
+                    <em id="warmStateTag">Tunggu</em>
+                  </button>
+                  <button id="btnBaseline" class="step-btn" type="button" disabled>
+                    <span>3. Ambil Baseline 60 dtk</span>
+                    <em id="baseStateTag">Mulai</em>
+                  </button>
+                </div>
+              </article>
+            </div>
+
+            <div id="liveControlPanel" class="control-stack" hidden>
+              <article class="panel-card">
+                <div class="card-head">
+                  <div>
+                    <h3>Sinkronisasi Firebase Realtime Database</h3>
+                    <p id="liveEndpointText" class="card-sub">Belum terhubung. Klik "Cloud" untuk memasukkan URL Firebase RTDB Spark Plan Anda.</p>
+                  </div>
+                  <span id="liveConnTag" class="meta-mono">Belum Diatur</span>
+                </div>
+                <div class="step-stack">
+                  <button id="btnLiveCondition" class="step-btn" type="button" disabled>
+                    <span>Kirim Konfirmasi Conditioning ke NodeMCU</span>
+                    <em>Cloud</em>
+                  </button>
+                  <button id="btnLiveBaseline" class="step-btn" type="button" disabled>
+                    <span>Kirim Perintah Ambil Baseline 60 dtk</span>
+                    <em>Cloud</em>
+                  </button>
+                </div>
+                <div class="controls-foot">
+                  <button id="btnOpenCloudFromPanel" class="icon-pill" type="button">Atur URL Database</button>
+                  <span id="lastSyncText" class="meta-mono">Belum ada data</span>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <!-- Right: Hardware Diagnostic Matrix -->
+          <div class="control-col">
+            <article class="panel-card">
+              <div class="card-head">
+                <div>
+                  <h3>Matriks Perangkat Keras &amp; Inspeksi 3D</h3>
+                  <p id="focusNote" class="card-sub">Klik modul untuk membuka dashboard detail komponen dan menyorot posisinya di 3D.</p>
+                </div>
+              </div>
+              <div class="hw-list">
+                <button class="hw-item" data-focus="mcu" type="button">
+                  <div class="hw-main">
+                    <strong>NodeMCU V3 &amp; LCD TFT 1,44"</strong>
+                    <span>SPI (D5/D7/D3/D4/D0) · 3,3 V · ST7735</span>
+                  </div>
+                  <span id="hwTft" class="hw-badge ok">Aktif</span>
+                </button>
+                <button class="hw-item" data-focus="mq" type="button">
+                  <div class="hw-main">
+                    <strong>Sensor Gas MQ-135</strong>
+                    <span>Pin A0 (Pembagi 47 kΩ / 10 kΩ) · 5 V</span>
+                  </div>
+                  <span id="hwMq" class="hw-badge ok">Valid</span>
+                </button>
+                <button class="hw-item" data-focus="dht" type="button">
+                  <div class="hw-main">
+                    <strong>Sensor Suhu DHT11</strong>
+                    <span>Pin D2 (GPIO4) · 3,3 V</span>
+                  </div>
+                  <span id="hwDht" class="hw-badge ok">Valid</span>
+                </button>
+                <button class="hw-item" data-focus="led" type="button">
+                  <div class="hw-main">
+                    <strong>LED Indikator Hijau &amp; Merah</strong>
+                    <span>Pin D1 (GPIO5) &amp; D8 (GPIO15) · R 1 kΩ</span>
+                  </div>
+                  <span id="hwLed" class="hw-badge muted">Mati</span>
+                </button>
+                <button class="hw-item" data-focus="window" type="button">
+                  <div class="hw-main">
+                    <strong>Ventilasi Ruangan</strong>
+                    <span>Rekomendasi sirkulasi saat rasio &gt; 1,30×</span>
+                  </div>
+                  <span id="hwVent" class="hw-badge ok">Tenang</span>
+                </button>
+              </div>
+            </article>
+
+            <article class="panel-card">
+              <div class="card-head">
+                <h3>Arsitektur &amp; Status Node</h3>
+              </div>
+              <div class="meta-list">
+                <div><span>Protokol Cloud</span><strong id="hwCloud">Mode Simulasi</strong></div>
+                <div><span>Database</span><strong>Firebase RTDB (Spark Gratis)</strong></div>
+                <div><span>Hosting Web</span><strong>GitHub Pages (100 GB/bln)</strong></div>
+                <div><span>Waktu Aktif Node</span><strong id="hwUptime">0 dtk</strong></div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 3D COMPONENT DETAIL DASHBOARD MODAL ================= -->
+    <div id="componentModal" class="modal-backdrop comp-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="compTitle">
+      <div class="modal-card comp-card">
+        <div class="comp-header">
+          <div class="comp-title-group">
+            <span class="eyebrow">INSPEKSI KOMPONEN 3D · TELEMETRI LANGSUNG</span>
+            <div class="comp-title-row">
+              <h2 id="compTitle">NodeMCU V3 &amp; LCD TFT 1,44"</h2>
+              <span id="compStatusPill" class="state-pill pill-ok">Aktif</span>
+            </div>
+            <p id="compSub" class="card-sub">SPI (D5/D7/D3/D4/D0) · 3,3 V</p>
+          </div>
+          <button id="closeCompBtn" class="icon-btn" type="button" aria-label="Tutup dan kembali ke 3D">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <div id="compSwitchBar" class="comp-switcher" role="tablist" aria-label="Pilih komponen 3D">
+          <button class="comp-chip active" data-comp="mcu" type="button">NodeMCU + TFT</button>
+          <button class="comp-chip" data-comp="mq" type="button">Sensor MQ-135</button>
+          <button class="comp-chip" data-comp="dht" type="button">Sensor DHT11</button>
+          <button class="comp-chip" data-comp="led" type="button">LED D1 / D8</button>
+          <button class="comp-chip" data-comp="window" type="button">Ventilasi</button>
+        </div>
+
+        <div id="compDashboardBody" class="comp-body"></div>
+
+        <div class="comp-footer">
+          <span class="helper-note">Tekan <code>Esc</code> untuk kembali ke tampilan 3D.</span>
+          <button id="closeCompFootBtn" class="primary-btn" type="button">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7m7 7H5"/></svg>
+            <span>Kembali ke 3D</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= CLOUD SETUP MODAL ================= -->
+    <div id="cloudModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="cloudModalTitle">
+      <div class="modal-card">
+        <div class="modal-head">
+          <div>
+            <span class="eyebrow">FIREBASE REALTIME DATABASE</span>
+            <h2 id="cloudModalTitle">Pengaturan Koneksi Cloud</h2>
+          </div>
+          <button id="closeModalBtn" class="icon-btn" type="button" aria-label="Tutup jendela">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <p class="helper-note modal-copy">
+          Hubungkan URL Firebase Realtime Database (Spark Plan gratis: 1 GB storage, 10 GB/bln download). Konfigurasi disimpan lokal pada browser ini (<code>localStorage</code>).
+        </p>
+        <form id="cloudForm" class="cloud-form">
+          <label>
+            <span>Database URL</span>
+            <input id="inputDbUrl" type="url" placeholder="https://udarakita-k7-default-rtdb.firebaseio.com" required>
+          </label>
+          <div class="form-grid">
+            <label>
+              <span>Path Perangkat</span>
+              <input id="inputDevicePath" type="text" value="udarakita/device07" required>
+            </label>
+            <label>
+              <span>Auth Token (Opsional)</span>
+              <input id="inputAuthToken" type="password" placeholder="Kosongkan jika rules terbuka">
+            </label>
+          </div>
+          <div id="cloudTestResult" class="test-result" hidden></div>
+          <div class="modal-actions">
+            <button id="btnClearConn" class="ghost-btn bordered" type="button">Mode Simulasi</button>
+            <div class="modal-actions-right">
+              <button id="btnTestConn" class="icon-pill" type="button">Uji Koneksi</button>
+              <button class="primary-btn" type="submit">Simpan &amp; Hubungkan</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ================= ADMIN PROFILE, LOG & PASSWORD MODAL ================= -->
+    <div id="adminModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
+      <div class="modal-card admin-modal-card">
+        <div class="modal-head">
+          <div>
+            <span class="eyebrow">ADMINISTRATOR</span>
+            <h2 id="adminModalTitle">Profil Sesi &amp; Audit Aktivitas</h2>
+          </div>
+          <button id="closeAdminModalBtn" class="icon-btn" type="button" aria-label="Tutup jendela admin">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <div class="meta-list">
+          <div><span>Akun Aktif</span><strong id="adminMetaUser">admin (Administrator)</strong></div>
+          <div><span>Waktu Masuk</span><strong id="adminMetaTime">—</strong></div>
+          <div><span>Jenis Sesi</span><strong id="adminMetaSession">Perangkat Ini</strong></div>
+        </div>
+
+        <div class="section-block">
+          <div class="eyebrow">LOG AKTIVITAS SESI</div>
+          <ul id="adminActivityList" class="activity-list"></ul>
+        </div>
+
+        <div class="section-block">
+          <div class="eyebrow">UBAH KATA SANDI LOKAL</div>
+          <form id="adminPassForm" class="cloud-form">
+            <div class="form-grid">
+              <label>
+                <span>Kata Sandi Saat Ini</span>
+                <input id="oldPassInput" type="password" autocomplete="current-password" placeholder="Sandi lama" required>
+              </label>
+              <label>
+                <span>Kata Sandi Baru</span>
+                <input id="newPassInput" type="password" autocomplete="new-password" placeholder="Min. 6 karakter" minlength="6" required>
+              </label>
+            </div>
+            <div id="adminPassResult" class="test-result" hidden></div>
+            <div class="modal-actions">
+              <button id="adminModalLogoutBtn" class="icon-pill danger-btn" type="button">Keluar</button>
+              <button class="primary-btn" type="submit">Perbarui Sandi</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

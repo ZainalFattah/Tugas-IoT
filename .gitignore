@@ -2,3 +2,7 @@
 tests/*.exe
 *.zip
 __pycache__/
+.firebase/
+.firebaserc
+firebase-debug.log
+
